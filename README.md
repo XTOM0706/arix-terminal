@@ -10,6 +10,10 @@
 [![APK](https://img.shields.io/badge/APK-15.3%20MB-success.svg)](#构建)
 [![Root](https://img.shields.io/badge/root-不需要-brightgreen.svg)](#它是怎么跑起来的)
 
+[![QQ](https://img.shields.io/badge/💬-QQ群-blue.svg)](#社群)
+[![Telegram](https://img.shields.io/badge/✈️-Telegram-2CA5E0.svg)](https://t.me/onyxui_project)
+[![OnyxProject](https://img.shields.io/badge/🌍-OnyxProject-6da55f.svg)](https://codeberg.org/OnyxUI)
+
 用 proot 跑**官方原版** Termux bootstrap，以及 Debian / Ubuntu / Alpine / Arch / Fedora 等
 各家官方容器镜像。终端本体是 vendored 的 Termux terminal-view / terminal-emulator。
 
@@ -118,6 +122,19 @@
 vendored 的 Termux 组件为 Apache-2.0，本作品对其的修改已按 §4(b) 逐条声明在
 [`NOTICE`](NOTICE)。`proot` 以独立可执行文件形式随包分发（GPL-2.0-or-later，未修改）。
 容器里 apt/pkg 装的一切**不随本作品分发**，版权归各自上游。
+
+## 社群
+
+有问题、有想法，或者想看看别人怎么用的，来这几个地方：
+
+| | |
+|---|---|
+| **QQ 群** | 2153064082 |
+| **Telegram** | [@onyxui_project](https://t.me/onyxui_project) |
+| **OnyxProject** | [codeberg.org/OnyxUI](https://codeberg.org/OnyxUI) |
+
+本项目出自 **OnyxProject**（一套面向手机与手表的轻量 Android 系统及其周边），
+但**不绑任何定制 ROM** —— Android 8.0+ 的普通手机装上就能用。
 
 ## 开发者
 
