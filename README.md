@@ -23,6 +23,9 @@
 
 **终端** · 提示符美化、启动信息、字符画 logo
 
+<sub>这张是改名前拍的：本来打算叫「OnyxAI 终端」，后来发现 Onyx 已经是别人的注册商标、
+正好撞上了，于是改叫 Arix。图里的 `onyx-env` / `onyx-setup` 现在是 `arix-env` / `arix-setup`。</sub>
+
 | | | |
 |:--:|:--:|:--:|
 | <img src="docs/screenshots/02-env.jpg" width="220"> | <img src="docs/screenshots/03-packages.jpg" width="220"> | <img src="docs/screenshots/04-files.jpg" width="220"> |
