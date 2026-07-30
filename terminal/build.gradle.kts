@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 // ============================================================
 // terminal —— Arix 的独立「Linux 终端后端」App（另一个 applicationId）。
@@ -12,9 +13,46 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// ============================================================
+// 正式签名密钥
+//
+// **密钥文件与口令一律不入库**：路径/口令从 local.properties（已在 .gitignore 里）读，
+// 也支持环境变量（给 CI 用）。读不到就回落 debug key —— 别人 clone 下来照样能出 release 包，
+// 只是签名不同，不会因为拿不到我们的私钥就编译失败。
+//
+// ⚠️ **主 App 与终端必须用同一把钥匙**：`BIND_TERMINAL` 是 signature 级权限，
+// 两边签名不一致主 App 就绑不上终端服务（表现为终端功能整个失效，且编译期完全看不出来）。
+// ⚠️ 换钥匙会让已装的旧版**无法覆盖升级**，用户必须先卸载。
+// ============================================================
+private val arixKeyProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+private fun arixSecret(key: String, env: String): String? =
+    (arixKeyProps.getProperty(key) ?: System.getenv(env))?.takeIf { it.isNotBlank() }
+
+private val arixStoreFile = arixSecret("arix.storeFile", "ARIX_STORE_FILE")
+    ?.let { rootProject.file(it) }?.takeIf { it.isFile }
+
 android {
     namespace = "com.arix.terminal"
     compileSdk = 36
+
+    signingConfigs {
+        if (arixStoreFile != null) create("arixRelease") {
+            storeFile = arixStoreFile
+            storePassword = arixSecret("arix.storePassword", "ARIX_STORE_PASSWORD")
+            keyAlias = arixSecret("arix.keyAlias", "ARIX_KEY_ALIAS") ?: "arix"
+            keyPassword = arixSecret("arix.keyPassword", "ARIX_KEY_PASSWORD")
+            // 与主 App 逐项一致（见 app/build.gradle.kts 的同一段）。两边**必须完全一样**：
+            // BIND_TERMINAL 是签名级权限，签名方案不一致时系统能不能认得出「同一签名」
+            // 就要看具体版本的实现，不值得赌。
+            enableV1Signing = false
+            enableV2Signing = true
+            // v3 = 密钥轮换的唯一载体。不开就等于把这把钥匙定成终身制。
+            enableV3Signing = true
+        }
+    }
 
     defaultConfig {
         applicationId = "com.arix.terminal"
@@ -40,9 +78,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // 与主 App 的 release 保持同一把钥匙：签名不一致就绑不上终端服务（签名级权限 BIND_TERMINAL）。
-            // 现在两边都是 debug key（仅本地测试用），换正式密钥时**两个模块必须一起换**。
-            signingConfig = signingConfigs.getByName("debug")
+            // 与主 App 的 release 必须是同一把钥匙（签名级权限 BIND_TERMINAL），见文件顶部那段。
+            // 配了正式密钥就用它，没配则回落 debug（本地能跑，但别拿去分发）。
+            signingConfig = signingConfigs.findByName("arixRelease") ?: signingConfigs.getByName("debug")
         }
     }
 
