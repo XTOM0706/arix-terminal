@@ -1,0 +1,14 @@
+build/
+.gradle/
+local.properties
+*.iml
+.idea/
+.DS_Store
+.cxx/
+
+# 内嵌 Termux bootstrap：官方构建产物，可由 termux-packages release 重下，不入库。
+# assets 里那份是**裁剪过的**（由 Arix 主仓 tools/pack_bootstrap.py 生成，见 NOTICE）；
+# bootstrap-src/ 放未裁剪原件，同样不入库。proot 等小件入库。
+terminal/src/main/assets/bootstrap-*.zip
+terminal/src/main/assets/bootstrap-*.tar.xz
+terminal/bootstrap-src/

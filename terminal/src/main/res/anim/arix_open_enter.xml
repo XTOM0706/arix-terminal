@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  换页转场（进入新页）—— 与主 App MainActivity 的换页 transitionSpec 是同一组数：
+  新页整幅从右侧滑入 + 淡入（位移 340ms 走 fast_out_slow_in，淡入 200ms 先结束，
+  这样"到位"的感觉比"变清楚"晚一点，观感上是一整块牌子推进来而不是渐显出来）。
+-->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false">
+    <translate
+        android:duration="340"
+        android:fromXDelta="100%p"
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:toXDelta="0" />
+    <alpha
+        android:duration="200"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
+</set>

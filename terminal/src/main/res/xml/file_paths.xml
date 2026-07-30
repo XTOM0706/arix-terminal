@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider 可共享的路径。文件管理页要能把文件递给别的 App：既有 /sdcard 上的
+     （external-path），也有 rootfs 里 Linux 侧的（files-path，rootfs 就在 filesDir 下）。
+
+     ⚠ 这里**曾经**图省事写了 `<root-path path="/" />`。那等于把整个文件系统里
+     任何本进程读得到的路径都变成可外发的 content:// —— 「用其它 App 打开」一下
+     `~/.ssh/id_ed25519`、MCP 的配置、装包时留下的凭证，就把它们交给了用户随手点中的那个 App，
+     而那个 App 拿到的是一份我们授权过的可读 URI。两条具体路径已经覆盖了全部真实需求，
+     root-path 换来的只是少写一行，代价完全不成比例。别再加回来。 -->
+<paths>
+    <external-path name="ext" path="." />
+    <files-path name="files" path="." />
+</paths>

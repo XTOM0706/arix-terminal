@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- 共享目录（/sdcard/Arix/shared）：终端里的 ~/shared 与安卓侧、主 App 是同一份文件。
+         targetSdk 28 走的是分区存储之前的旧规则，普通读写权限就够。 -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+
+    <!-- 只有与本 App 同签名的应用（= Arix 主 App）才能绑定终端服务。 -->
+    <permission
+        android:name="com.arix.terminal.permission.BIND_TERMINAL"
+        android:protectionLevel="signature" />
+
+    <application
+        android:label="Arix 终端"
+        android:allowBackup="false"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <!-- 真终端界面（Termux TerminalView）。launcher + 供主 App Intent 拉起。 -->
+        <activity
+            android:name=".TermActivity"
+            android:exported="true"
+            android:label="Arix 终端"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|density|fontScale"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 图形化包管理（Compose）：装/卸/搜/升级，由终端页拉起，不对外暴露。 -->
+        <activity
+            android:name=".PkgActivity"
+            android:exported="false"
+            android:label="包管理"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|density|fontScale"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- 终端外观设置（Compose）：Shell/配色/字体/背景。由终端页入口拉起，不对外暴露。 -->
+        <activity
+            android:name=".TermSettingsActivity"
+            android:exported="false"
+            android:label="外观"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|density|fontScale"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- 运行环境管理（Compose）：装/删/切换发行版。由终端页入口拉起，不对外暴露。 -->
+        <activity
+            android:name=".EnvActivity"
+            android:exported="false"
+            android:label="运行环境"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|density|fontScale"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- 环境状态页（非 launcher，调试用）。 -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <!-- 图形化文件管理（安卓侧 ↔ Linux 侧互拷）。由终端页入口拉起，不对外暴露。 -->
+        <activity
+            android:name=".FilesActivity"
+            android:exported="false"
+            android:label="文件管理"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|density|fontScale"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- 「用其它 App 打开」要把 file:// 换成 content://（否则 N+ 抛 FileUriExposedException）。 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- 图形界面控制页（X11 / VNC 的启停与安装）。由终端页入口拉起，不对外暴露。 -->
+        <activity
+            android:name=".gfx.GfxActivity"
+            android:exported="false"
+            android:label="图形界面"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|density|fontScale"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- 内置 VNC 查看器。configChanges 一定要盖全：转屏重建会断掉 RFB 连接、
+             还要重新握手一次（自写客户端没有会话恢复），体感就是"转个屏画面黑一下"。 -->
+        <activity
+            android:name=".gfx.VncViewerActivity"
+            android:exported="false"
+            android:label="远程桌面"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|density|fontScale|navigation|uiMode|smallestScreenSize"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- 图形会话前台服务：X server / Xvnc 都是本进程的子进程，进程被回收它们就没了。 -->
+        <service
+            android:name=".gfx.GfxService"
+            android:exported="false" />
+
+        <service
+            android:name=".TerminalService"
+            android:exported="true"
+            android:permission="com.arix.terminal.permission.BIND_TERMINAL">
+            <intent-filter>
+                <action android:name="com.arix.terminal.ITerminalService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
