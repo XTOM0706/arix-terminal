@@ -1,26 +1,92 @@
-# arix-terminal
+<div align="center">
 
-安卓上的 Linux 终端 App —— Arix 的副产物，拆出来独立维护、独立更新。
-不依赖 Arix，可以完全当成一个独立的终端来用。
+# Arix Terminal
 
-用 proot 跑官方 Termux bootstrap 与各家发行版镜像，终端本体是 vendored 的 Termux
-terminal-view / terminal-emulator（Apache-2.0，改动已按 §4(b) 声明在 `NOTICE` 里）。
-主 App 通过 AIDL 绑定这里的服务，命令跑在本 App、输出流式回传；也可以完全独立当终端用。
+**安卓上的完整 Linux 终端** —— 不用 root，装完就有 apt 和 bash。
 
-## 模块
+[![License](https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg)](LICENSE)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg?logo=android&logoColor=white)](#构建)
+[![ABI](https://img.shields.io/badge/ABI-arm64--v8a-lightgrey.svg)](#构建)
+[![APK](https://img.shields.io/badge/APK-15.3%20MB-success.svg)](#构建)
+[![Root](https://img.shields.io/badge/root-不需要-brightgreen.svg)](#它是怎么跑起来的)
 
-| 模块 | 说明 |
+用 proot 跑**官方原版** Termux bootstrap，以及 Debian / Ubuntu / Alpine / Arch / Fedora 等
+各家官方容器镜像。终端本体是 vendored 的 Termux terminal-view / terminal-emulator。
+
+</div>
+
+---
+
+<div align="center">
+
+<img src="docs/screenshots/01-terminal.jpg" width="640">
+
+**终端** · 提示符美化、启动信息、字符画 logo
+
+| | | |
+|:--:|:--:|:--:|
+| <img src="docs/screenshots/02-env.jpg" width="220"> | <img src="docs/screenshots/03-packages.jpg" width="220"> | <img src="docs/screenshots/04-files.jpg" width="220"> |
+| **运行环境**<br>换发行版 / 换后端 / 换源 | **软件包**<br>装卸搜升级，不用背 apt 参数 | **文件**<br>安卓侧 ↔ Linux 侧互拷 |
+
+<img src="docs/screenshots/05-personalize.jpg" width="220">
+
+**个性化** · 配色 / 字体 / 提示符 / 背景
+
+</div>
+
+---
+
+## 有什么
+
+| | |
 |---|---|
-| `:terminal` | App 本体：会话管理、环境/发行版安装、包管理与文件管理页、提示符美化、启动信息 |
-| `:terminal-view` | vendored Termux 终端视图（含自绘 sprite 层 `TerminalSprites`，Arix 原创） |
-| `:terminal-emulator` | vendored Termux 终端模拟器（含 pty 的 `libtermux.so`） |
+| **多环境** | 内置 Termux bootstrap；Debian / Ubuntu / Alpine / Kali / Fedora / AlmaLinux / openSUSE / Arch ARM / Void，走各家**官方容器镜像**，自动挑 arm64；也可以自己填 `repo:tag` |
+| **免 root** | 默认 proot。内核放行 user namespace 时自动走 rootless 容器（快得多）；有 root 也可以选 chroot |
+| **系统终端** | 不进容器，直接是手机自己的 shell —— `pm` / `am` / `dumpsys` / `logcat` / `settings` 都能用 |
+| **图形界面** | X11 与 VNC 两条路，见[下文](#图形界面) |
+| **包管理** | 图形化装卸 / 搜索 / 升级，看得见体积；一键换国内源 |
+| **文件管理** | 两侧对拷，`~/shared` 直通安卓 `/sdcard`，不用发明一套导入导出 |
+| **多会话** | 标签式，长任务丢后台接着跑 |
+| **提示符美化** | bash / zsh / fish / mksh 各写各的，**不劫持你的配置**，只插一行带标记的内容，随时能干净卸掉 |
+| **shell 集成** | OSC 133 语义标记 + OSC 7 汇报 cwd |
+| **自绘字形** | 制表符 / 块元素 / 盲文 / powerline 由终端自己画，不依赖你装了什么字体 |
+| **启动信息** | 图片转字符画（半格块 / 盲文点阵 / ASCII 梯度）或自定义文本 |
+| **备份与迁移** | 导出「只设置」或「连环境一起」，换机直接导回来 |
 
-依赖关系是 `:terminal → :terminal-view → :terminal-emulator`，对外零依赖。
+## 它是怎么跑起来的
+
+安卓不给普通 App 真正的 root，也不让它挂载。所以：
+
+- **proot** 用 ptrace 逐系统调用翻译路径，把 rootfs 假装成 `/`。慢一点，但**任何设备都能跑**。
+- rootfs 里放的是**未经改写的官方 Termux bootstrap** —— Termux 二进制里写死的
+  `/data/data/com.termux/files/usr` 前缀在 rootfs 里物理存在、直接命中，
+  于是官方源里的包**原样就能装**，不用我们重新打包任何东西。
+- 内核放行 unprivileged user namespace 时，自动改走 `unshare -Urmpf` + `chroot` 的
+  **rootless 容器**：容器内是 root（apt 装得动），宿主上仍是 App 的普通 uid，
+  也没有 ptrace 逐调用拦截，明显更快。不支持就自动退回 proot。
+
+`rm -rf /` 砸的始终是容器里那份 rootfs，出不去宿主。
+
+## 图形界面
+
+> ⚠️ 这部分**尚未在真机上验证过**，当预览功能看。
+
+两条路，装哪条用哪条：
+
+- **X11** —— 出图链路最短，容器里只装 X 客户端，rootfs 增量最小。
+  **X server 不在本 App 里**：能用的 Android X server 都是 GPL-3.0，编进来会让整个 APK
+  成为 GPLv3 派生作品。所以这条路需要**另外装**一个 X server 应用，本 App 只负责用
+  `app_process` 以自己的 uid 把它拉起来、再把容器接上去。
+- **VNC** —— 全在容器内（Xvnc），不依赖任何外部应用。查看器是本项目**自写的 RFB 客户端**
+  （现成的 Android VNC 客户端全是 GPL，链进来会传染整包），只跑本机回环，
+  因此不需要 websockify，也不实现 Tight/JPEG。
+
+打开后容器里就有 `DISPLAY` 与 `/tmp/.X11-unix`，`xterm &` 这类直接能跑。
 
 ## 构建
 
 ```sh
-./gradlew :terminal:assembleDebug     # 或 assembleRelease（开 R8）
+./gradlew :terminal:assembleDebug      # 或 assembleRelease（开 R8）
 ```
 
 ⚠️ **需要先补上 bootstrap**：`terminal/src/main/assets/bootstrap-aarch64.tar.xz`
@@ -31,28 +97,24 @@ terminal-view / terminal-emulator（Apache-2.0，改动已按 §4(b) 声明在 `
 
 改完 assets 记得 `./gradlew :terminal:clean` —— 增量打包会留幽灵字节。
 
-## 特性
+### 模块
 
-- 多环境：Termux bootstrap / 各家发行版 OCI 镜像 / 安卓系统终端（mksh，可选 root）
-- 多会话、换源、备份、快捷命令
-- 提示符美化（bash/zsh/mksh/fish 各写各的，不劫持用户配置，只插带标记的一行）
-- shell integration：OSC 133 语义标记 + OSC 7 汇报 cwd
-- 自绘制表符/块元素/盲文/powerline 字形，不依赖用户装的字体
-- 启动信息：图片转字符画（半格块 / 盲文点阵 / ASCII 梯度）或自定义文本
-- 图形界面（X11 / VNC）：给容器接上 X socket 与 `/dev/shm`、设好 `DISPLAY`；
-  VNC 那条自带查看器（自写的 RFB 客户端）。**这部分尚未在真机上验证过。**
+| 模块 | 说明 |
+|---|---|
+| `:terminal` | App 本体：会话管理、环境/发行版安装、包管理与文件管理页、图形界面、提示符美化 |
+| `:terminal-view` | vendored Termux 终端视图（含自绘 sprite 层 `TerminalSprites`，本项目原创） |
+| `:terminal-emulator` | vendored Termux 终端模拟器（含 pty 的 `libtermux.so`） |
 
-## 图形界面说明
-
-X server **不在本 App 里**。termux-x11 是 GPL-3.0，编进来会让整个 APK 成为 GPLv3 派生作品，
-所以走 X11 那条需要**另外安装**一个 X server 应用，本 App 只负责启动它并把容器接上去。
-走 VNC 那条则完全在容器内（Xvnc），查看器是本项目自写的，不含任何 GPL 客户端代码。
+依赖关系 `:terminal → :terminal-view → :terminal-emulator`，**对外零依赖** ——
+可以完全当成一个独立终端用，也可以由别的 App 经 AIDL 绑定它的服务来跑命令。
 
 ## 许可
 
-本作品采用 **GNU AGPL-3.0-only**（见 `LICENSE`，附加条款见 `LICENSE.md`）。
-vendored 的 Termux 组件为 Apache-2.0，本作品对其的修改已按 §4(b) 逐条声明在 `NOTICE`。
-`proot` 以独立可执行文件形式随包分发（GPL-2.0-or-later，未修改），其余第三方组件见 `NOTICE`。
+本作品采用 **GNU AGPL-3.0-only**（见 [`LICENSE`](LICENSE)，附加条款见 [`LICENSE.md`](LICENSE.md)）。
+
+vendored 的 Termux 组件为 Apache-2.0，本作品对其的修改已按 §4(b) 逐条声明在
+[`NOTICE`](NOTICE)。`proot` 以独立可执行文件形式随包分发（GPL-2.0-or-later，未修改）。
+容器里 apt/pkg 装的一切**不随本作品分发**，版权归各自上游。
 
 ## 开发者
 
