@@ -59,8 +59,8 @@ android {
         minSdk = 26
         // 与主 App 同理钉 28：需要 execve 自己数据目录里的 proot 二进制（新版 SELinux 域禁止）。
         targetSdk = 28
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         // 只带 arm64（proot 二进制与 bootstrap 均为 aarch64）。
         ndk { abiFilters += "arm64-v8a" }
     }

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.Brush
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.DesktopWindows
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
@@ -54,6 +55,8 @@ enum class TermDest(val label: String, val activity: Class<out Activity>?, val i
     // 图形界面排在文件之后、个性化之前：它属于「环境里能干什么」，不属于外观
     GFX("图形界面", com.arix.terminal.gfx.GfxActivity::class.java, Icons.Outlined.DesktopWindows),
     SETTINGS("个性化", TermSettingsActivity::class.java, Icons.Outlined.Brush),
+    // 关于与更新排最后：用户主动来找的东西，位置固定比位置显眼更重要
+    ABOUT("关于与更新", AboutActivity::class.java, Icons.Outlined.Info),
 }
 
 @Composable

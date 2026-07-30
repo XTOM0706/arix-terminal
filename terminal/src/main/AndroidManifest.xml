@@ -8,6 +8,9 @@
          targetSdk 28 走的是分区存储之前的旧规则，普通读写权限就够。 -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- 应用内更新：下好安装包后交给系统安装器。安卓 8+ 还需要用户在系统设置里
+         单独给本应用开「安装未知应用」，声明这条只是让那个开关出现。 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- 只有与本 App 同签名的应用（= Arix 主 App）才能绑定终端服务。 -->
     <permission
@@ -79,6 +82,14 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- 关于与更新（版本、应用内更新、开发者、社群、许可）。由终端页入口拉起，不对外暴露。 -->
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false"
+            android:label="关于与更新"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|density|fontScale"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- 图形界面控制页（X11 / VNC 的启停与安装）。由终端页入口拉起，不对外暴露。 -->
         <activity

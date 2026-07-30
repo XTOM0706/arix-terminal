@@ -279,6 +279,13 @@ class TermActivity : Activity() {
      */
     override fun onResume() {
         super.onResume()
+        // 主动告知更新：开 App 时顺手查一次（内部一天最多一次），有新版才发通知。
+        // 放最前面且完全不阻塞——它失败与否跟终端能不能用没有任何关系。
+        ui.launch {
+            withContext(Dispatchers.IO) {
+                runCatching { OtaUpdater.notifyIfUpdate(this@TermActivity, System.currentTimeMillis()) }
+            }
+        }
         val t = current
         if (t != null) {
             ui.launch { refreshStyle() }

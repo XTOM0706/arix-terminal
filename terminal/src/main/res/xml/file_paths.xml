@@ -10,4 +10,7 @@
 <paths>
     <external-path name="ext" path="." />
     <files-path name="files" path="." />
+    <!-- OTA 下载的安装包。只暴露 cache/ota 这一间，不是整个 cacheDir——
+         cacheDir 里还有别的东西（proot 临时目录之类），没必要一起变成可外发的 content://。 -->
+    <cache-path name="ota" path="ota/" />
 </paths>

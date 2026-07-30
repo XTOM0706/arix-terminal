@@ -9,7 +9,7 @@
 [![ABI](https://img.shields.io/badge/ABI-arm64--v8a-lightgrey.svg)](#构建)
 [![APK](https://img.shields.io/badge/APK-15.3%20MB-success.svg)](#构建)
 [![Root](https://img.shields.io/badge/root-不需要-brightgreen.svg)](#它是怎么跑起来的)
-[![Download](https://img.shields.io/badge/下载-v1.0-orange.svg)](https://github.com/XTOM0706/arix-terminal/releases/latest)
+[![Download](https://img.shields.io/badge/下载-v1.1-orange.svg)](https://github.com/XTOM0706/arix-terminal/releases/latest)
 
 [![QQ](https://img.shields.io/badge/💬-QQ群-blue.svg)](#社群)
 [![Telegram](https://img.shields.io/badge/✈️-Telegram-2CA5E0.svg)](https://t.me/onyxui_project)
@@ -48,7 +48,7 @@
 
 [**Releases**](https://github.com/XTOM0706/arix-terminal/releases) —— arm64-v8a，Android 8.0+。
 
-> ⚠️ 当前的 v1.0 是**先行版**：图形界面（X11 / VNC）还没在真机上验证过，当预览功能看；
+> ⚠️ 当前的 v1.1 是**先行版**：图形界面（X11 / VNC）还没在真机上验证过，当预览功能看；
 > 其余部分是验过的。首次进终端会解压内置环境，要等一会儿。
 
 安装包用正式密钥签（v2 + v3），证书 `CN=XTOM, OU=Arix, O=OnyxProject`：
