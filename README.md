@@ -9,6 +9,7 @@
 [![ABI](https://img.shields.io/badge/ABI-arm64--v8a-lightgrey.svg)](#构建)
 [![APK](https://img.shields.io/badge/APK-15.3%20MB-success.svg)](#构建)
 [![Root](https://img.shields.io/badge/root-不需要-brightgreen.svg)](#它是怎么跑起来的)
+[![Download](https://img.shields.io/badge/下载-v1.0-orange.svg)](https://github.com/XTOM0706/arix-terminal/releases/latest)
 
 [![QQ](https://img.shields.io/badge/💬-QQ群-blue.svg)](#社群)
 [![Telegram](https://img.shields.io/badge/✈️-Telegram-2CA5E0.svg)](https://t.me/onyxui_project)
@@ -42,6 +43,14 @@
 </div>
 
 ---
+
+## 下载
+
+[**Releases**](https://github.com/XTOM0706/arix-terminal/releases) —— arm64-v8a，Android 8.0+。
+
+> ⚠️ 当前的 v1.0 是**先行版**：图形界面（X11 / VNC）还没在真机上验证过；
+> APK 用的是 debug 签名，适合自己装来试，别拿它做二次分发。
+> 首次进终端会解压内置环境，要等一会儿。
 
 ## 有什么
 
@@ -129,7 +138,7 @@ vendored 的 Termux 组件为 Apache-2.0，本作品对其的修改已按 §4(b)
 
 | | |
 |---|---|
-| **QQ 群** | 2153064082 |
+| **QQ 群** | 1063208484 |
 | **Telegram** | [@onyxui_project](https://t.me/onyxui_project) |
 | **OnyxProject** | [codeberg.org/OnyxUI](https://codeberg.org/OnyxUI) |
 
